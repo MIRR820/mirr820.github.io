@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>연구데이터·논문 추천 에이전트 | 신미르</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="소형 LLM으로 관련 자료 5건을 추천 사유와 함께 제시합니다."><meta property="og:title" content="연구데이터·논문 추천 에이전트 | 신미르"><meta property="og:description" content="소형 LLM으로 관련 자료 5건을 추천 사유와 함께 제시합니다."><meta property="og:type" content="website">
+<link rel="icon" href="../assets/profile.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body class="sub">
+<header class="top"><nav class="wrap" aria-label="주요 메뉴"><a class="name" href="../index.html">신미르</a><a href="../index.html">소개</a><a href="../projects.html" aria-current=page>프로젝트</a><a href="../publications.html">논문</a><a href="../cv.html">이력</a></nav></header>
+<div class="wrap cols"><aside class="side"><div class="in"><img src="../assets/profile.svg" alt=""><h2>신미르</h2><p>AI 연구원<br>인스파이어파트너스</p>
+<ul><li><a href="mailto:tlsalfm820@naver.com">tlsalfm820@naver.com</a></li><li><a href="https://orcid.org/0009-0004-4430-0491">ORCID</a></li><li><a href="../assets/portfolio.pdf">포트폴리오 PDF</a></li></ul></div></aside>
+<main><p class="crumb"><a href="../projects.html">프로젝트</a></p><h1>연구데이터·논문 추천 에이전트</h1><p class="mut">2025 DATA·AI 분석 경진대회 대상(국회의장상), KISTI</p><p class="lead">DataON·ScienceON API와 14B급 소형 LLM으로 만든 추천 에이전트입니다. 연구데이터나 논문 ID를 넣으면 관련 자료 5건을 추천 사유와 함께 &lsquo;강추·추천·참고&rsquo;로 나눠 제시합니다.</p><dl class="meta"><dt>팀</dt><dd>D-Lab 3명</dd><dt>과제</dt><dd>국내외 연구데이터에 대한 연관 논문·데이터 추천</dd><dt>LLM·서빙</dt><dd>Qwen3-14B, vLLM</dd><dt>리랭커</dt><dd>bge-reranker-v2-m3</dd><dt>데이터 처리</dt><dd>aiohttp 비동기 병렬 호출</dd><dt>평가</dt><dd>Top-1 Hit Ratio, Fleiss' κ</dd></dl><ul class="figs"><li><b>10.86초 → 2.06초</b><span>API 검색 시간(문서 1만 6천여 건)</span></li><li><b>5.6% → 55.6%</b><span>리랭커 Top-1 적중률</span></li><li><b>6건 → 30건</b><span>연구데이터 평균 검색 문서 수</span></li></ul><section class='grp'><h2>개발 내용</h2><ul><li><b>파이프라인</b> 메타데이터 수집, Sub-LLM 검색식 생성, 후보 검색, 리랭킹, Main LLM 추천 생성으로 이어지는 5단계 구조</li><li><b>검색식 생성</b> 핵심 키워드를 추출해 ScienceON 검색 연산자를 활용한 영문 검색식 5개 생성</li><li><b>필터링</b> 최신 논문 위주로 선별하고 핵심 필드가 빠진 문서와 중복 문서 제거</li><li><b>검색 병렬화</b> 병렬화 방식 3가지를 비교해 안정성과 속도의 균형이 맞는 방식 채택</li><li><b>프롬프트 비교</b> OR 연산자 남용으로 검색 결과가 폭증하던 문제를 규칙으로 제한하고, 프롬프트 9종을 비교해 선정</li><li><b>리랭커 선정</b> 평가자 3명의 판정으로 Qwen3-Embedding-0.6B와 비교해 채택(Fleiss' κ 0.465 → 0.629)</li></ul></section></main></div>
+<footer><div class="wrap"><span>© 2026 신미르</span><span>최종 수정 2026. 12. 14.</span></div></footer>
+</body></html>

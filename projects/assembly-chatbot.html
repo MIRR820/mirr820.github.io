@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>국회 회의록 RAG 챗봇 | 신미르</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="외부 API 없이 오픈소스 LLM으로 국회 회의록에 답합니다."><meta property="og:title" content="국회 회의록 RAG 챗봇 | 신미르"><meta property="og:description" content="외부 API 없이 오픈소스 LLM으로 국회 회의록에 답합니다."><meta property="og:type" content="website">
+<link rel="icon" href="../assets/profile.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body class="sub">
+<header class="top"><nav class="wrap" aria-label="주요 메뉴"><a class="name" href="../index.html">신미르</a><a href="../index.html">소개</a><a href="../projects.html" aria-current=page>프로젝트</a><a href="../publications.html">논문</a><a href="../cv.html">이력</a></nav></header>
+<div class="wrap cols"><aside class="side"><div class="in"><img src="../assets/profile.svg" alt=""><h2>신미르</h2><p>AI 연구원<br>인스파이어파트너스</p>
+<ul><li><a href="mailto:tlsalfm820@naver.com">tlsalfm820@naver.com</a></li><li><a href="https://orcid.org/0009-0004-4430-0491">ORCID</a></li><li><a href="../assets/portfolio.pdf">포트폴리오 PDF</a></li></ul></div></aside>
+<main><p class="crumb"><a href="../projects.html">프로젝트</a></p><h1>국회 회의록 RAG 챗봇</h1><p class="mut">2024 과학기술·공공 DATA·AI 분석 경진대회 우수상(국회도서관장상), KISTI</p><p class="lead">외부 API 없이 오픈소스 LLM만으로 만든 국회 회의록 챗봇입니다. 사람이 평가한 블라인드 테스트에서 GPT-4o-search보다 많이 선택됐습니다.</p><dl class="meta"><dt>팀</dt><dd>Even하게 익은 챗봇 4명</dd><dt>과제</dt><dd>의정활동 지원과 대국민 알권리 보장</dd><dt>데이터</dt><dd>AI Hub 국회 회의록</dd><dt>LLM·서빙</dt><dd>Qwen2.5-72B(GPTQ Int4), vLLM</dd><dt>임베딩·검색</dt><dd>multilingual-e5-large-instruct, FAISS, bge-reranker-v2-m3</dd><dt>프레임워크</dt><dd>LangChain, HuggingFace Transformers</dd></dl><ul class="figs"><li><b>승률 44%</b><span>GPT-4o-search 대비 블라인드 평가(패 38%)</span></li><li><b>0.8791 → 0.8946</b><span>임베딩 미세 조정 전후 MRR@10</span></li><li><b>168,795쌍</b><span>본선에서 확대한 합성 질의-문서 데이터(예선 17,794쌍)</span></li></ul><section class='grp'><h2>개발 내용</h2><ul><li><b>검색 단위</b> 원문이 최대 8만 자로 길이 편차가 커서 평균 약 500자인 요약본을 검색 단위로 결정</li><li><b>합성 데이터</b> Qwen2.5-72B로 문서당 질의 5개를 생성해 임베딩 모델을 대조학습</li><li><b>2단계 검색</b> FAISS 후보 150개를 상위 10개로 재정렬해 &lsquo;Lost in the Middle&rsquo; 문제 완화</li><li><b>답변 형식</b> 주제별 Dynamic Few-shot으로 형식을 정하고 최근 대화 2쌍을 맥락으로 유지</li><li><b>서빙</b> 4bit로 양자화한 72B 모델을 단일 GPU에서 vLLM으로 서빙하고 웹 채팅 페이지로 공개</li></ul></section></main></div>
+<footer><div class="wrap"><span>© 2026 신미르</span><span>최종 수정 2026. 12. 14.</span></div></footer>
+</body></html>

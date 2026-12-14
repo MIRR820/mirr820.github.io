@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>학사 정보 챗봇 ‘챗불이’ | 신미르</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="교내 학사 정보를 안내하는 RAG 챗봇을 만들고 베타테스트를 운영했습니다."><meta property="og:title" content="학사 정보 챗봇 ‘챗불이’ | 신미르"><meta property="og:description" content="교내 학사 정보를 안내하는 RAG 챗봇을 만들고 베타테스트를 운영했습니다."><meta property="og:type" content="website">
+<link rel="icon" href="../assets/profile.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="../assets/style.css"></head>
+<body class="sub">
+<header class="top"><nav class="wrap" aria-label="주요 메뉴"><a class="name" href="../index.html">신미르</a><a href="../index.html">소개</a><a href="../projects.html" aria-current=page>프로젝트</a><a href="../publications.html">논문</a><a href="../cv.html">이력</a></nav></header>
+<div class="wrap cols"><aside class="side"><div class="in"><img src="../assets/profile.svg" alt=""><h2>신미르</h2><p>AI 연구원<br>인스파이어파트너스</p>
+<ul><li><a href="mailto:tlsalfm820@naver.com">tlsalfm820@naver.com</a></li><li><a href="https://orcid.org/0009-0004-4430-0491">ORCID</a></li><li><a href="../assets/portfolio.pdf">포트폴리오 PDF</a></li></ul></div></aside>
+<main><p class="crumb"><a href="../projects.html">프로젝트</a></p><h1>학사 정보 챗봇 ‘챗불이’</h1><p class="mut">인천대학교 교내 연구과제</p><p class="lead">학사 정보를 안내하는 RAG 챗봇입니다. 데이터 수집부터 임베딩 모델 학습, 검색, 서비스 연동까지 전 과정에 참여했고 2차년도에는 PM을 맡았습니다.</p><dl class="meta"><dt>팀</dt><dd>Data Intelligence Lab 4명</dd><dt>역할</dt><dd>1차년도 시스템 구현, 2차년도 PM과 시스템 구현</dd><dt>LLM</dt><dd>Qwen3-2507(Thinking·Instruct)</dd><dt>임베딩·검색</dt><dd>KoE5, FAISS, BGE Reranker, LangChain</dd><dt>학습</dt><dd>PyTorch, sentence-transformers</dd><dt>문서·운영</dt><dd>Kanana Vision OCR, MongoDB, LangSmith</dd></dl><ul class="figs"><li><b>311건</b><span>베타테스트 대화 수(85개 세션)</span></li><li><b>1%</b><span>에러율</span></li><li><b>7.44초</b><span>평균 응답 시간(스트리밍 포함)</span></li></ul><p class="note">에브리타임 공개 베타테스트, 2025.12.25 – 2026.01.08, LangSmith 집계</p><section class='grp'><h2>개발 내용</h2><ul><li><b>다중 소스 통합</b> 홈페이지, 학사 게시판, 강의시간표 Excel, 첨부 PDF를 하나의 파이프라인으로 통합하고 매일 자정 신규 게시글로 벡터 DB 갱신</li><li><b>문서 처리</b> Kanana Vision OCR 단일 방식으로 바꿔 표·이미지 전처리 안정성 향상</li><li><b>청크 설계</b> 청크에 파일명과 출처 URL을 넣어 출처 불일치를 해결하고, 학기 단위로 나눠 중복 검색 해결</li><li><b>임베딩 학습</b> LLM으로 만든 합성 질의-문서 쌍으로 KoE5를 대조학습하고 hard negative mining 적용</li><li><b>검색과 답변</b> FAISS 후보를 BGE Reranker로 재정렬하고, 복잡한 질문은 Thinking 모델, 간단한 질문은 Instruct 모델로 분리</li><li><b>서비스</b> 페르소나 프롬프트, 멀티턴 맥락 유지, 추가 질문 추천 기능 구현</li></ul></section></main></div>
+<footer><div class="wrap"><span>© 2026 신미르</span><span>최종 수정 2026. 12. 14.</span></div></footer>
+</body></html>
