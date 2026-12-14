@@ -18,10 +18,10 @@ h1,h2,h3,h4{color:var(--head);line-height:1.35;letter-spacing:-.025em;margin:0}p
 :root .moon,:root[data-theme=dark] .sun{display:block}:root .sun,:root[data-theme=dark] .moon{display:none}
 
 /* 첫 화면 */
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:48px;padding-top:30px;padding-left:max(28px,calc((100vw - 1200px)/2 + 28px));overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;gap:48px;width:100%;max-width:1200px;margin:0 auto;padding:30px 28px 0}
 .hero h1{font-size:clamp(33px,3.7vw,56px);font-weight:800;line-height:1.24;letter-spacing:-.045em}.hl{background:linear-gradient(transparent 62%,var(--sun) 62%,var(--sun) 94%,transparent 94%)}:root[data-theme=dark] .hl{background:linear-gradient(transparent 62%,#8a6500 62%,#8a6500 94%,transparent 94%)}
 .hero .say{margin-top:24px;font-size:17px;max-width:33em}.row{display:flex;flex-wrap:wrap;gap:11px}.hero .row{margin-top:32px}.hero .row+.row{margin-top:20px}
-.pic{background:var(--pane);border-radius:56px 0 0 56px;padding:40px 34px 0}.pic svg{display:block;width:100%;height:auto;max-height:620px;margin:0 auto}
+.pic{background:var(--pane);border-radius:56px 56px 0 0;padding:40px 34px 0}.pic svg{display:block;width:100%;height:auto;max-height:620px;margin:0 auto}
 
 /* 구역 */
 .sec{padding:112px 0}.sec.g{background:var(--soft)}.sec.d{background:var(--night);color:#b9c1cf}.sec.d h2,.sec.d h3{color:#fff}
