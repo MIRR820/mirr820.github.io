@@ -82,6 +82,8 @@ figure{margin:22px 0 28px}figcaption{font-size:14px;color:var(--mut);margin-top:
 .figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:26px 0}.figs li{background:var(--pane);border-radius:16px;padding:20px}.figs b{display:block;color:var(--head);font-size:21px;line-height:1.35;letter-spacing:-.03em}.figs span{font-size:14px;color:var(--mut);display:block;line-height:1.5;margin-top:5px}
 .lst li,.grp li{position:relative;padding-left:19px;margin-bottom:10px}.lst li::before,.grp li::before{content:"";position:absolute;left:2px;top:.68em;width:7px;height:7px;border-radius:50%;background:var(--acc)}.grp li b{color:var(--head);margin-right:3px}
 .ex{border-top:1px solid var(--line);margin-top:56px!important;padding-top:18px;font-size:14px;color:var(--mut)}.ex b{color:var(--ink);margin-right:4px}.note{font-size:14px;color:var(--mut)}
+.code pre{margin:0;padding:20px 22px;overflow-x:auto;font:13.5px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--head);tab-size:4}.code pre i{font-style:normal;color:var(--mut)}.code+figcaption{margin-top:12px}
+.vote{display:flex;border:1.5px solid var(--edge);border-radius:12px;overflow:hidden;margin:20px 0 10px;font-size:15px;line-height:1.45}.vote li{padding:13px 16px;background:var(--pane);color:var(--head)}.vote li:first-child{background:var(--blue);color:#fff}.vote b{display:block;font-size:19px}.vote li+li{border-left:1.5px solid var(--edge)}
 .svgx text{fill:var(--ink);font-size:13px;font-family:inherit}.svgx .m{fill:var(--mut)}
 
 /* 움직임 */

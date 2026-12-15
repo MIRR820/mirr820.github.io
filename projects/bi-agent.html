@@ -22,6 +22,74 @@
 </div></div></figure>
 <h2>에이전트 구조</h2><ol class="flow"><li class=""><span>질문</span></li><li class=""><span>해석 모델</span></li><li class=""><span>조건 확인</span></li><li class=""><span>라우터</span></li><li class=""><span>도구 조회</span></li><li class=""><span>답변 모델</span></li><li class=""><span>숫자 검사</span></li></ol>
 <ul class="lst"><li><b>해석 모델</b>은 Gemma 4 E4B를 LoRA로 미세 조정해 질문에서 회사, 기간, 계정, 연산을 추출합니다.</li><li><b>라우터</b>는 bge-m3 분류기로 LLM 호출 없이 어느 저장소를 조회할지 정합니다.</li><li><b>도구</b>는 MCP로 연결하며, 수치는 Neo4j, 계정의 의미는 RDF, 공시 문단은 OpenSearch에서 찾습니다.</li><li><b>숫자 검사</b>는 답변의 모든 숫자를 도구 결과와 대조하고, 근거 없는 숫자가 든 문장을 뺍니다.</li></ul>
+<h2>코드와 데이터</h2><p>“B식품 2025년 영업이익률은?”이라는 질문이 답이 되기까지 쓰이는 데이터와 코드입니다. 단계를 눌러 차례로 볼 수 있습니다.</p>
+<figure><div class="pick" role="group" aria-label="코드와 데이터 고르기"><button type="button" aria-pressed="true" data-code="0">공시 원천</button><button type="button" aria-pressed="false" data-code="1">학습 데이터</button><button type="button" aria-pressed="false" data-code="2">조건 확인</button><button type="button" aria-pressed="false" data-code="3">그래프 조회</button><button type="button" aria-pressed="false" data-code="4">의미와 검사 규칙</button><button type="button" aria-pressed="false" data-code="5">숫자 검사</button></div><div data-panel="0"><div class="win code"><div class="ttl"><span>OpenDART 재무제표 API 응답</span><span>JSON</span></div><pre tabindex="0"><code>{
+  "bsns_year": "2025",
+  "sj_nm": "손익계산서",
+  "account_id": "dart_OperatingIncomeLoss",
+  "account_nm": "영업이익",
+  "thstrm_amount": "124000000000",
+  "currency": "KRW"
+}</code></pre></div><figcaption>전자공시 API가 주는 재무제표의 한 줄입니다. 표준 계정 키(<code>account_id</code>)로 원장, 그래프, 의미 저장소의 자료를 연결합니다. 설명에 필요한 항목만 남겼습니다.</figcaption></div><div data-panel="1" hidden><div class="win code"><div class="ttl"><span>해석 모델의 질문과 정답</span><span>JSON</span></div><pre tabindex="0"><code>{
+  "question": "B식품 2025년 영업이익률은?",
+  "label": {
+    "companies": ["B식품"],
+    "fiscal_year": 2025, "quarter": null, "years": [],
+    "accounts": [], "ratio": "영업이익률",
+    "operation": "ratio", "fs_div": null,
+    "chart_kind": null, "change_unit": null
+  }
+}</code></pre></div><figcaption>정답 의도를 먼저 정하고, Gemma 4 12B가 그 의도에 맞는 질문을 아홉 가지 문체로 씁니다. 정답 라벨은 코드로 만듭니다. 후보 3,328행에서 검증과 중복 제거를 거쳐 2,000행을 학습에 썼습니다.</figcaption></div><div data-panel="2" hidden><div class="win code"><div class="ttl"><span>회사가 빠진 질문 처리</span><span>Python</span></div><pre tabindex="0"><code>def clarify_intent(intent: dict | None) -&gt; bool:
+    <i># 회사 칸이 비었거나 회사 이름이 여러 회사로 풀린 의도</i>
+    un = (intent or {}).get("unresolved") or []
+    return CLARIFY_SLOT in un or any(
+        str(u).startswith(AMBIGUOUS_COMPANY) for u in un)
+
+
+<i># 답변 모델을 부르기 전에 도구를 열지 정합니다</i>
+allow = (rounds &lt; cfg.max_tool_rounds
+         and not refusal_intent(state["intent"])
+         and not clarify_intent(state["intent"]))</code></pre></div><figcaption>회사가 빠졌거나 이름이 여러 회사와 맞으면 조회 도구를 열지 않습니다. 도구가 열려 있으면 답변 모델이 아무 회사나 골라 조회했기 때문입니다.</figcaption></div><div data-panel="3" hidden><div class="win code"><div class="ttl"><span>회사와 계정으로 재무 사실 찾기</span><span>Cypher</span></div><pre tabindex="0"><code>MATCH (c:Company {company_id: $cid})
+      -[:REPORTED]-&gt;(f:Fact)
+      -[:OF_ACCOUNT]-&gt;(a:Account {account_key: $key})
+WHERE NOT f.short_period AND {period}
+  AND ($statements IS NULL OR f.statement IN $statements)
+  AND ($per_share OR NOT f.is_per_share)
+RETURN f {.*} AS f, a.name_ko AS account_label</code></pre></div><figcaption>모델은 질의문을 쓰지 않고 회사, 계정, 기간만 정합니다. 질의문은 미리 만들어 둔 것을 쓰므로 잘못된 질의가 실행되지 않습니다. <code>{period}</code> 자리에는 연간, 분기 같은 기간 조건이 들어갑니다.</figcaption></div><div data-panel="4" hidden><div class="win code"><div class="ttl"><span>비율 정의(RDF)와 검사 규칙(SHACL)</span><span>Turtle</span></div><pre tabindex="0"><code><i># 데이터: 매출액영업이익률의 정의</i>
+ratio:operating_margin a bi:Ratio ;
+    skos:prefLabel "매출액영업이익률"@ko ;
+    bi:numerator   metric:operating_income ;
+    bi:denominator metric:revenue ;
+    bi:formulaText "영업이익 / 매출액 × 100" ;
+    dct:source     "한국은행, 2024 기업경영분석, p.34" .
+
+<i># 규칙: 분자 지표는 정확히 하나여야 합니다</i>
+bi-sh:Ratio-numerator a sh:PropertyShape ;
+    sh:path bi:numerator ;
+    sh:minCount 1 ; sh:maxCount 1 ;
+    sh:class bi:Metric ;
+    sh:severity sh:Violation .</code></pre></div><figcaption>비율의 산식과 정의는 RDF에 담고 출처를 남깁니다. SHACL 규칙은 분자와 분모가 정확히 하나씩 있는지 검사하고, 어긋나면 적재를 막습니다.</figcaption></div><div data-panel="5" hidden><div class="win code"><div class="ttl"><span>답변의 숫자를 도구 결과와 대조</span><span>Python</span></div><pre tabindex="0"><code>def _tol(n: Num) -&gt; Decimal:
+    return Decimal("0.5") * n.unit * (Decimal(10) ** -n.decimals)
+
+
+def _hit(pool, target: Decimal, tol: Decimal) -&gt; str | None:
+    t = abs(target)
+    if t == 0:
+        tol = Decimal(0)  <i># 0은 정확히 0인 값에만 맞습니다</i>
+    for v, where in pool:
+        if abs(t - v) &lt;= tol:
+            return where  <i># 근거가 된 도구 결과의 위치</i>
+    return None
+
+
+<i># 답변을 내보내기 전 (다시 쓰기 과정은 생략)</i>
+res = nc.check(text, trs, q)
+if res.ok:
+    return {"answer": text, "numcheck": "pass"}
+...
+stripped, notices = nc.strip_violations(text, res.violations)</code></pre></div><figcaption>답변에 적힌 자릿수의 반올림 오차까지만 같은 값으로 봅니다. 맞지 않는 숫자가 있으면 한 번 다시 쓰게 하고, 그래도 남으면 그 숫자가 든 문장을 뺍니다.</figcaption></div></figure>
+<ul class="figs"><li><b>104,038개</b><span>Neo4j에 적재한 재무 사실 노드</span></li><li><b>24,792개</b><span>계정의 의미를 담은 RDF 트리플</span></li><li><b>8,050개</b><span>검색용으로 나눈 공시 문단</span></li></ul>
+<p class="note">2026년 12월 10일 기준입니다. 원천은 금융감독원 전자공시시스템(DART)의 공개 자료입니다.</p>
 <h2>연구 방법</h2><p>답이 틀리면 Langfuse로 모델의 처리 흐름을 추적하고, 자체 분석 시스템으로 저장소 사이의 데이터 연결을 점검합니다. 원인이 어느 쪽인지 정한 뒤 에이전트 구조를 고치고 같은 문항으로 다시 측정합니다.</p>
 <ol class="flow"><li class=""><span>평가 문항 측정</span></li><li class=""><span>처리 흐름 추적, 데이터 연결 점검</span></li><li class=""><span>원인 판정</span></li><li class=""><span>구조 수정</span></li><li class=""><span>같은 문항으로 재측정</span></li></ol>
 <h4>사례 1. 모델의 처리 흐름이 문제인 경우</h4><p>“작년 매출액 알려줘”라는 질문에 회사를 묻지 않고 A유통의 매출로 답했습니다.</p>
@@ -36,12 +104,13 @@
 <div class="scroll"><table><thead><tr><th>문항</th><th>수정 전</th><th class=hi>수정 후</th></tr></thead><tbody><tr><td>전체(700문항)</td><td>92.4%</td><td class=hi>98.0%</td></tr><tr><td>명확화 질문이 필요한 문항(40문항)</td><td>52.5%</td><td class=hi>97.5%</td></tr><tr><td>최신 연도로 답해야 하는 문항(24문항)</td><td>20.8%</td><td class=hi>95.8%</td></tr><tr><td>앞 질문에 이어서 묻는 문항(81문항)</td><td>95.1%</td><td class=hi>100.0%</td></tr></tbody></table></div>
 <p class="note">2026년 12월 8일 실제 측정값입니다. 42건이 새로 맞고 3건이 새로 틀렸습니다. 수정에 쓰지 않은 300문항으로 한 번 검증한 정답률은 97.7%입니다.</p>
 <h4>남은 과제</h4><p>여러 저장소를 이어서 답해야 하는 별도 199문항에서는 정답률이 69.3%에 그쳤습니다. 조회 순서를 세우는 계획 단계를 추가해 개선하고 있습니다.</p>
-<p class="ex"><b>예시 자료 안내</b> 이 페이지의 화면에 있는 자료는 원래 자료를 수정한 예시입니다. 회사명과 화면의 수치를 바꿨습니다. ‘실제’라고 적은 측정 결과는 연구에서 얻은 값입니다.</p><nav class="nx" aria-label="다른 프로젝트"><a href="kt-bss.html"><span>다음 프로젝트</span>KT BSS AIDD·AX 프로젝트</a></nav></div><section class="sec d" id="contact"><div class="wrap call rv"><span class="tag">Contact</span><h2>근거로 답하는 AI를<br><em>함께 만들고 싶습니다.</em></h2><p>에이전트, 검색, 지식그래프에 관한 이야기라면 편하게 연락 주세요.</p>
+<p class="ex"><b>예시 자료 안내</b> 이 페이지의 화면에 있는 자료는 원래 자료를 수정한 예시입니다. 회사명과 화면의 수치를 바꿨습니다. ‘실제’라고 적은 측정 결과는 연구에서 얻은 값입니다. 코드는 실제 연구 코드에서 발췌했으며, 읽기 쉽게 주석을 고치고 일부를 생략했습니다.</p><nav class="nx" aria-label="다른 프로젝트"><a href="kt-bss.html"><span>다음 프로젝트</span>KT BSS AIDD·AX 프로젝트</a></nav></div><section class="sec d" id="contact"><div class="wrap call rv"><span class="tag">Contact</span><h2>근거로 답하는 AI를<br><em>함께 만들고 싶습니다.</em></h2><p>에이전트, 검색, 지식그래프에 관한 이야기라면 편하게 연락 주세요.</p>
 <div class="row"><a class="btn s" href="mailto:tlsalfm820@naver.com"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg>tlsalfm820@naver.com</a><a class="btn" href="../assets/portfolio.pdf"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>포트폴리오 PDF</a><a class="btn" href="https://orcid.org/0009-0004-4430-0491"><svg class="ic " viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8.5 10.5V16M8.5 7.7v.1M12 8v8h1.5a4 4 0 0 0 0-8z"/></svg>ORCID</a></div></div></section></main>
 <footer><div class="wrap">© 2026 신미르. 최종 수정 2026. 12. 14.</div></footer>
 <script src="../assets/site.js"></script><script>
 (function(){var all=function(s){return Array.prototype.slice.call(document.querySelectorAll(s))};
 all('[data-pick]').forEach(function(b){b.onclick=function(){all('[data-pick]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});all('[data-chat]').forEach(function(c){c.hidden=c.dataset.chat!==b.dataset.pick})}});
+all('[data-code]').forEach(function(b){b.onclick=function(){all('[data-code]').forEach(function(x){x.setAttribute('aria-pressed',x===b)});all('[data-panel]').forEach(function(c){c.hidden=c.dataset.panel!==b.dataset.code})}});
 all('[data-co]').forEach(function(b){b.onclick=function(){document.getElementById('co').textContent=b.dataset.co;document.getElementById('tool').textContent='회사를 확인한 뒤 1회 호출'}})})();
 </script>
 </body></html>
